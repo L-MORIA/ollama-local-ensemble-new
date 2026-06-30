@@ -1,14 +1,12 @@
 #!/usr/bin/env python
-"""Арбитр qwen3.6 — оценка 6 решений"""
+"""Арбитр qwen3.5:122b — оценка 4 решений"""
 import json, urllib.request, time, sys, glob, os
 
-base = "F:/OLLAMA-LOCAL-ENSEMBLE/test_results"
+base = "F:/OLLAMA-LOCAL-ENSEMBLE-NEW/test_results"
 solutions = []
 label_map = {
-    "W1_deepseek-coder-33b": "W1 DeepSeek Coder 33B",
+    "W1_ornith-35b": "W1 Ornith 35B",
     "W2_north-mini-code": "W2 North Mini Code 1.0",
-    "W3_deepseek-r1-8b": "W3 DeepSeek R1 8B",
-    "W4_mistral-7b": "W4 Mistral 7B",
     "W5_nemotron-3-nano": "W5 Nemotron 3 Nano",
     "W6_qwen3.6": "W6 Qwen3.6",
 }
@@ -56,7 +54,7 @@ for label, code in solutions:
     prompt += f"\n--- {label} ---\n{code[:2000]}\n"
 
 # Отправка через Ollama
-payload = json.dumps({"model": "qwen3.6:latest",
+payload = json.dumps({"model": "qwen3.5:122b",
     "messages": [{"role": "user", "content": prompt}],
     "stream": True, "options": {"temperature": 0.2}}).encode()
 
