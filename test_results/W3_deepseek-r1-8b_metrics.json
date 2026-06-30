@@ -1,0 +1,13 @@
+{
+  "model": "deepseek-r1:8b",
+  "label": "W3_deepseek-r1-8b",
+  "cold_start": 8.9,
+  "hot_start": 0.3,
+  "prefix_tok_s_cold": 186.1,
+  "prefix_tok_s_hot": 3918.8,
+  "gen_tok_s": 58.4,
+  "chars": 4748,
+  "eval": 10251,
+  "total_time_cold": 184.8,
+  "total_time_hot": 156.0
+}

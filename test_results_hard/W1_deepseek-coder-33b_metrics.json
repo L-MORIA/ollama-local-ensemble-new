@@ -1,0 +1,17 @@
+{
+  "model": "deepseek-coder:33b",
+  "label": "W1_deepseek-coder-33b",
+  "task": "FastAPI Todo",
+  "cold_start": 21.7,
+  "hot_start": 0.1,
+  "prefix_tok_s_cold": 220.7,
+  "prefix_tok_s_hot": 644.2,
+  "gen_tok_s_cold": 3.5,
+  "gen_tok_s_hot": 3.5,
+  "chars_cold": 3151,
+  "chars_hot": 2344,
+  "eval_cold": 1100,
+  "eval_hot": 859,
+  "total_time_cold": 337.2,
+  "total_time_hot": 244.8
+}

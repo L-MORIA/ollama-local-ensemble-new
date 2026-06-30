@@ -1,0 +1,17 @@
+{
+  "model": "north-mini-code-1.0:latest",
+  "label": "W2_north-mini-code",
+  "task": "FastAPI Todo",
+  "cold_start": 27.5,
+  "hot_start": 0.5,
+  "prefix_tok_s_cold": 181.9,
+  "prefix_tok_s_hot": 1203.4,
+  "gen_tok_s_cold": 46.1,
+  "gen_tok_s_hot": 47.3,
+  "chars_cold": 11102,
+  "chars_hot": 2775,
+  "eval_cold": 4062,
+  "eval_hot": 1122,
+  "total_time_cold": 116.3,
+  "total_time_hot": 24.5
+}

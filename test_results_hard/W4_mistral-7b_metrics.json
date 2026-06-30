@@ -1,0 +1,17 @@
+{
+  "model": "mistral:7b",
+  "label": "W4_mistral-7b",
+  "task": "FastAPI Todo",
+  "cold_start": 4.4,
+  "hot_start": 0.1,
+  "prefix_tok_s_cold": 858.6,
+  "prefix_tok_s_hot": 6853.7,
+  "gen_tok_s_cold": 78.1,
+  "gen_tok_s_hot": 77.6,
+  "chars_cold": 4351,
+  "chars_hot": 3960,
+  "eval_cold": 1506,
+  "eval_hot": 1390,
+  "total_time_cold": 23.8,
+  "total_time_hot": 18.1
+}

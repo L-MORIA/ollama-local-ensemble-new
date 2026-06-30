@@ -1,0 +1,501 @@
+Ты — экспертный арбитр качества Python кода.
+
+Задача: Создай FastAPI-приложение — REST API для управления задачами (Todo). Методы: CRUD, поиск по тексту, пагинация. Хранилище — in-memory с persist в JSON. Добавь async, Pydantic модели, dependency injection, middleware для логирования времени запросов. Код production-ready с обработкой ошибок.
+
+Ниже представлены 6 решений этой задачи от разных моделей. Оцени каждое решение по 4 критериям (1-10):
+
+1. КОРРЕКТНОСТЬ (1-10): работает ли код? Есть ли ошибки? Обрабатывает ли краевые случаи?
+2. ЧИТАЕМОСТЬ (1-10): понятный ли код? Есть ли комментарии, docstrings? Хорошие ли названия?
+3. ПРОИЗВОДИТЕЛЬНОСТЬ (1-10): оптимальные ли алгоритмы? Асинхронность? Эффективность?
+4. СТРУКТУРА (1-10): правильная ли архитектура? Модульность? Разделение ответственности?
+
+Формат ответа (строго):
+```
+=== W1: DeepSeek Coder 33B ===
+Корректность: X/10
+Читаемость: X/10
+Производительность: X/10
+Структура: X/10
+Сильные стороны: ...
+Слабые стороны: ...
+
+... (так для всех 6) ...
+
+=== ВЕРДИКТ ===
+Лучшее решение: WX
+Обоснование: ...
+Рейтинг: W1 → W2 → W3 → W4 → W5 → W6 (от лучшего к худшему)
+```
+
+Решения:
+
+
+--- W1 DeepSeek Coder 33B ---
+Создание такого приложения требует значительных усилий и нескольких файлов, поэтому я буду предоставить вам основу для начала работы. 
+
+Для начала, убедитесь, что у вас установлены необходимые библиотеки:
+```bash
+pip install fastapi uvicorn pydantic python-multipart
+```
+
+Теперь создадим основной файл `main.py`:
+
+```python
+from typing import Optional, List
+from fastapi import FastAPI, HTTPException, Depends, Query
+from pydantic import BaseModel
+import json
+import time
+
+app = FastAPI()
+
+class Todo(BaseModel):
+    id: int
+    title: str
+    description: str
+    done: bool = False
+
+class TodosStore:
+    def __init__(self):
+        self.tasks = []
+        try:
+            with open('db.json', 'r') as file:
+                self.tasks = [Todo(**task) for task in json.load(file)]
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+
+    def save_to_file(self):
+        with open('db.json', 'w') as file:
+            json.dump([task.dict() for task in self.tasks], file, indent=4)
+
+store = TodosStore()
+
+@app.middleware("http")
+async def add_process_time_header(request, call_next):
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+    response.headers["X-Process-Time"] = str(process_time)
+    return response
+
+@app.get("/todos", response_model=List[Todo])
+def read_tasks(q: Optional[str] = Query(None, min_length=3, example="search text")):
+    if q:
+        results = [task for task in store.tasks if q.lower() in task.title.lower() or q.lower() in task.description.lower()]
+        return results
+    else:
+        return store.tasks
+
+@app.post("/todos", response_model=Todo, status_code=201)
+def create_task(task: Todo):
+    if any(task_.id == task.id for task_ in store.tasks):
+        raise HTTPException(status_code=400, detail="Task with this id already exists")
+    else:
+        store.tasks.append(task)
+        store.save_to_file()
+        return task
+
+@app.get("/todos/{id}", response_model=Todo)
+d
+
+--- W2 North Mini Code 1.0 ---
+Вот полное, production-ready FastAPI приложение для управления задачами (Todo).
+
+### Технический стек и особенности
+*   **FastAPI**: Высокопроизводительный фреймворк.
+*   **Pydantic**: Валидация данных и схемы моделей.
+*   **Async/Await & `aiofiles`**: Асинхронное чтение/запись JSON-файла для хранения данных, что позволяет блокносу оставаться отзывчивым во время операций ввода-вывода с диском.
+*   **Dependency Injection**: Функция `get_todo` используется как зависимость для получения конкретной задачи.
+*   **Middleware**: Кастомный middleware логирует время выполнения каждого запроса.
+*   **CRUD + Поиск + Пагинация**: Реализованы через маршруты и параметры запроса.
+*   **Обработка ошибок**: Использование `HTTPException` для корректных HTTP-ответов.
+
+### Установка зависимостей
+
+```bash
+pip install fastapi uvicorn pydantic aiofiles
+```
+
+### Код приложения (`main.py`)
+
+```python
+import json
+import asyncio
+from typing import List, Optional, Dict, Any
+from datetime import datetime
+
+from fastapi import FastAPI, HTTPException, Depends, status, Query
+from fastapi.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+import aiofiles
+
+# --- Pydantic Models ---
+
+class TodoBase(BaseModel):
+    title: str = ... # Required field
+    description: Optional[str] = None
+
+class TodoCreate(TodoBase):
+    """Схема для создания задачи (поля по умолчанию обязательны)."""
+    pass
+
+class TodoUpdate(TodoBase):
+    """
+    Схема для обновления задачи.
+    Все поля опциональны, так как PATCH может обновлять только часть полей.
+    """
+    completed: Optional[bool] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+
+class TodoResponse(TodoBase):
+    """Схема для ответа API."""
+    id: int
+    completed: bool
+    
+    class Config:
+        orm_mode = True # Для совместимости с ORM (и простых dict)
+
+# --- In-Memory Storage with Persistence ---
+
+# Путь к файлу для хранения данных
+STORAGE_FILE = "todo
+
+--- W3 DeepSeek R1 8B ---
+
+Вот пример реализации FastAPI приложения с указанными требованиями:
+
+```python
+import json
+from datetime import datetime
+from typing import List, Optional
+from fastapi import FastAPI, HTTPException, Depends, status
+from pydantic import BaseModel, HttpUrl
+from fastapi.middleware.cors import CORSMiddleware
+from injectool import Inject, inject
+
+# Настройка CORS
+app = FastAPI(
+    title="Todo API",
+    description="RESTful API для управления задачами с CRUD-функциями и пагинацией"
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+# Pydantic модели
+class Todo(BaseModel):
+    title: str
+    description: Optional[str] = None
+    priority: int
+    completed: bool = False
+    link: Optional[HttpUrl] = None
+
+class TodoUpdate(Todo):
+    pass  # Для обновления используем ту же модель, но с опциональными полями
+
+# Хранилище данных (in-memory)
+todos_list: List[Todo] = []
+
+# Файл для сохранения данных
+FILE_PATH = "todos.json"
+
+@inject
+class TodoService:
+    """Сервис управления задачами"""
+    
+    def __init__(self, file_path: str):
+        self.file_path = file_path
+    
+    async def get_all(self) -> List[Todo]:
+        return todos_list
+    
+    async def save_to_file(self):
+        """Асинхронно сохраняет данные в файл"""
+        data = [{"title": t.title, "description": t.description,
+                 "priority": t.priority, "completed": t.completed,
+                 "link": t.link for t in todos_list}]
+        
+        if not await self._check_file():
+            return False
+            
+        try:
+            async with aiofiles.open(self.file_path, 'w') as f:
+                await f.write(json.dumps(data))
+            return True
+        except Exception as e:
+            print(f"Ошибка сохранения: {e}")
+            return False
+    
+    async def _load_from_file(self):
+        """Загружает данные из файла при необходимости"""
+        try:
+            if
+
+--- W4 Mistral 7B ---
+ Я не могу написать полный код FastAPI-приложения для вас, но я смогу помочь вам создать основу для REST API для управления задачами (Todo) в FastAPI с CRUD, поиском по тексту, пагинацией и логированием времени запросов.
+
+1. Установка зависимостей:
+
+```bash
+pip install fastapi uvicorn pydantic sqlalchemy
+```
+
+2. Создайте модель Todo с помощью Pydantic:
+
+```python
+from pydantic import BaseModel, Field
+from typing import List, Optional
+
+class TodoBase(BaseModel):
+    title: str = Field(..., min_length=1)
+    description: Optional[str] = None
+    completed: bool = False
+
+class TodoCreate(TodoBase):
+    pass
+
+class TodoUpdate(TodoBase):
+    id: int
+
+class TodoInDBBase(TodoBase):
+    id: int
+    class Config:
+        orm_mode = True
+```
+
+3. Создайте базу данных в памяти с помощью SQLAlchemy:
+
+```python
+from sqlalchemy import create_engine, Column, Integer, String, Boolean
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+DATABASE_URL = "sqlite:///:memory:"
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+class Todo(Base):
+    __tablename__ = "todos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, index=True)
+    description = Column(String)
+    completed = Column(Boolean)
+```
+
+4. Создайте FastAPI-приложение с CRUD-методами:
+
+```python
+from fastapi import FastAPI, HTTPException, Depends
+from sqlalchemy.orm import Session
+from typing import List
+
+app = FastAPI()
+
+models = [Todo]
+
+def get_db():
+    db = None
+    try:
+        db = SessionLocal()
+        yield db
+    finally:
+        if db is not None:
+            db.close()
+
+@app.post("/todos/", response_model=Todo)
+async def create_todo(todo: TodoCreate, db: Session = Depends(get_db)):
+    new_todo = Todo(**todo.dict())
+    db.add(new_todo)
+    db.commit()
+    db.refresh(new_todo)
+    return new_todo
+
+@app.get("/todos/", response_model=List[Todo])
+async 
+
+--- W5 Nemotron 3 Nano ---
+## Структура проекта
+
+```
+todo_api/
+├─ app/
+│   ├─ __init__.py
+│   ├─ main.py          # точка входа, роутинг
+│   ├─ models.py        # SQL‑like модели (Task)
+│   ├─ schemas.py       # Pydantic‑модели запросов/ответов
+│   ├─ storage.py       # In‑memory хранилище + JSON‑persist
+│   ├─ dependencies.py  # DI‑зависимости
+│   ├─ middleware.py    # Middleware для логирования времени запроса
+│   └─ exceptions.py    # Кастомные исключения и обработчики ошибок
+├─ data.json            # Файл, в который сохраняются задачи (создаётся автоматически)
+├─ requirements.txt
+└─ README.md
+```
+
+> **Важно:** всё приложение написано на асинхронном FastAPI, использует Pydantic‑модели, DI‑контейнер и production‑ready обработку ошибок.
+
+---
+
+## 1. `requirements.txt`
+
+```text
+fastapi==0.110.*
+uvicorn[standard]==0.23.*
+pydantic==2.*
+aiofiles==23.*
+```
+
+Установить зависимости:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+---
+
+## 2. `app/schemas.py` – Pydantic‑модели
+
+```python
+# app/schemas.py
+from typing import List, Optional
+from pydantic import BaseModel, Field
+
+
+class TaskBase(BaseModel):
+    title: str = Field(..., example="Купить молоко")
+    description: Optional[str] = Field(None, example="Купить 2 литра")
+    done: bool = Field(False, example=False)
+
+
+class TaskCreate(TaskBase):
+    pass
+
+
+class TaskUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    done: Optional[bool] = None
+
+
+class TaskInDB(TaskBase):
+    id: int
+
+    class Config:
+        orm_mode = True
+
+
+class PaginatedTasks(BaseModel):
+    items: List[TaskInDB]
+    total: int
+    page: int
+    size: int
+```
+
+---
+
+## 3. `app/models.py` – «доменная» модель (используется только внутри storage)
+
+```python
+# app/models.py
+from typing import Dict
+
+
+class Task:
+    __slots__ = ("id", "title", "description", "done")
+
+    def __init__(self, id: int, title: str, description: str | None, done: bool):
+        self.id = id
+        self.title = title
+        self.description = description
+
+
+--- W6 Qwen3.6 ---
+# FastAPI Todo REST API — Production-Ready
+
+## Структура проекта
+
+```
+todo_api/
+├── main.py              # Основной файл приложения
+├── models.py            # Pydantic модели
+├── storage.py           # In-memory хранилище с JSON persistence
+├── dependencies.py      # Dependency injection
+├── middleware.py          # Middleware для логирования
+├── exceptions.py        # Кастомные исключения и обработчики
+└── requirements.txt     # Зависимости
+```
+
+---
+
+## `requirements.txt`
+
+```txt
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+python-multipart>=0.0.9
+```
+
+---
+
+## `main.py`
+
+```python
+"""
+Todo REST API — Production-ready FastAPI application.
+
+Features:
+  - Full CRUD with async
+  - Text search, pagination, filtering by status
+  - In-memory storage with JSON persistence on every mutation
+  - Pydantic v2 models for validation
+  - Dependency injection (storage, pagination params)
+  - Request timing middleware
+  - Global error handling
+"""
+
+import asyncio
+import json
+import logging
+import os
+from contextlib import asynccontextmanager
+from datetime import datetime
+from typing import AsyncGenerator
+
+from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+
+from models import (
+    TodoCreate,
+    TodoRead,
+    TodoUpdate,
+    PaginatedTodos,
+    ErrorResponse,
+)
+from storage import TodoStorage
+from dependencies import get_storage, get_pagination_params, PaginationParams
+from middleware import RequestTimingMiddleware
+from exceptions import (
+    NotFoundError,
+    ConflictError,
+    ValidationException,
+    setup_exception_handlers,
+)
+
+# ---------------------------------------------------------------------------
+# Logging configuration
+# ---------------------------------------------------------------------------
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = loggi

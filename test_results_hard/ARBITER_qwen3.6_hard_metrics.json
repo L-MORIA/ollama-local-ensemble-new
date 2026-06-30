@@ -1,0 +1,14 @@
+{
+  "model": "qwen3.6:latest",
+  "label": "ARBITER_qwen3.6_hard",
+  "cold_start": 0.7,
+  "hot_start": 0.6,
+  "prefix_tok_s_cold": 518.1,
+  "prefix_tok_s_hot": 3457.8,
+  "gen_tok_s_cold": 42.4,
+  "gen_tok_s_hot": 42.3,
+  "chars_cold": 3711,
+  "chars_hot": 3427,
+  "total_time_cold": 124.3,
+  "total_time_hot": 107.6
+}

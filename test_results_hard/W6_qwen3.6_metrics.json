@@ -1,0 +1,17 @@
+{
+  "model": "qwen3.6:latest",
+  "label": "W6_qwen3.6",
+  "task": "FastAPI Todo",
+  "cold_start": 38.7,
+  "hot_start": 0.5,
+  "prefix_tok_s_cold": 123.0,
+  "prefix_tok_s_hot": 703.1,
+  "gen_tok_s_cold": 42.7,
+  "gen_tok_s_hot": 42.7,
+  "chars_cold": 26257,
+  "chars_hot": 26110,
+  "eval_cold": 6138,
+  "eval_hot": 7272,
+  "total_time_cold": 183.2,
+  "total_time_hot": 171.1
+}

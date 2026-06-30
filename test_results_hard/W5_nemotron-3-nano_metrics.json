@@ -1,0 +1,17 @@
+{
+  "model": "nemotron-3-nano:latest",
+  "label": "W5_nemotron-3-nano",
+  "task": "FastAPI Todo",
+  "cold_start": 42.0,
+  "hot_start": 0.3,
+  "prefix_tok_s_cold": 100.4,
+  "prefix_tok_s_hot": 1157.5,
+  "gen_tok_s_cold": 37.2,
+  "gen_tok_s_hot": 37.1,
+  "chars_cold": 13678,
+  "chars_hot": 14299,
+  "eval_cold": 4051,
+  "eval_hot": 4336,
+  "total_time_cold": 151.8,
+  "total_time_hot": 117.3
+}
