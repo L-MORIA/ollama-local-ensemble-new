@@ -21,3 +21,5 @@ Thumbs.db
 # Git
 *.bak
 *.orig
+test_results/
+test_results_hard/
